@@ -30,6 +30,7 @@ C=카운팅(예정) · Y=동적(예정). 트랙 정의: [benchmark/](benchmark/R
 
 | 데이터셋 | 잠재 역할 | 비고 |
 |---|---|---|
+| **Objectron** (Google) | 일상 사물 9종 3D 치수 데모 영상 (의자·자전거·노트북·신발·병·컵·책·카메라·시리얼박스) | 핸드헬드 영상 + 3D box GT, research use. 데모 갤러리 사용 중 (project page) |
 | MIDV-500 | ID 카드 스케일 (P2-1b 2nd family) | 다음 adapter |
 | TimberSeg / DeepFish | 통나무/물고기 카운트·길이 | coverage 확장 후보 |
 | HB / YCB-V (BOP) | 부품 치수 확장 | D 트랙 확장 |
