@@ -100,32 +100,51 @@ def main() -> int:
         img = cv2.resize(img, (int(W) * S, int(H) * S), interpolation=cv2.INTER_CUBIC)
         Wp, Hp = int(W) * S, int(H) * S
         # 후보 박스: 모든 코너 카메라 앞 + 중심이 프레임 안 + 가까움. 가까운 순 top-5만.
+        NEAR = 0.2
+
+        def proj(X):                                              # 카메라 3D -> 이미지 2D
+            return (fx * X[0] / X[2] + cx) * S, (fy * X[1] / X[2] + cy) * S
+
         cands = []
         for lbl, c, ax, R in boxes:
             cw = corners(c, ax, R)
-            Xc = (Rwc @ cw.T).T + twc
-            if (Xc[:, 2] <= 0.25).any():
+            Xc = (Rwc @ cw.T).T + twc                            # [8,3] 카메라 좌표
+            front = Xc[:, 2] > NEAR
+            if front.sum() < 2:                                   # 거의 다 뒤 → 스킵
                 continue
-            zc = float(Xc[:, 2].mean())
-            if zc > 4.5:
+            zc = float(Xc[front, 2].mean())
+            if zc > 5.0:
                 continue
-            u = (fx * Xc[:, 0] / Xc[:, 2] + cx) * S
-            v = (fy * Xc[:, 1] / Xc[:, 2] + cy) * S
-            ucen, vcen = (fx * Xc[:, 0].mean() / zc + cx) * S, (fy * Xc[:, 1].mean() / zc + cy) * S
-            if not (0 <= ucen <= Wp and 0 <= vcen <= Hp):
+            # 화면에 보이는 부분 면적 (앞 코너만으로 근사)
+            uf = (fx * Xc[front, 0] / Xc[front, 2] + cx) * S
+            vf = (fy * Xc[front, 1] / Xc[front, 2] + cy) * S
+            if uf.max() < 0 or uf.min() > Wp or vf.max() < 0 or vf.min() > Hp:
                 continue
-            area = (u.max() - u.min()) * (v.max() - v.min())
-            if area < 0.025 * Wp * Hp or area > 2.6 * Wp * Hp:    # 너무 작거나 화면 초과 제외
+            iu0, iu1 = max(0, uf.min()), min(Wp, uf.max())
+            iv0, iv1 = max(0, vf.min()), min(Hp, vf.max())
+            vis_area = max(0, iu1 - iu0) * max(0, iv1 - iv0)
+            if vis_area < 0.03 * Wp * Hp:
                 continue
-            cands.append((area, lbl, c, ax, u, v))
-        cands.sort(key=lambda x: -x[0])                          # 큰(지배적) 가구 우선
+            cands.append((vis_area, lbl, c, ax, Xc))
+        cands.sort(key=lambda x: -x[0])
         shown = 0
-        for area, lbl, c, ax, u, v in cands[:3]:
+        for vis_area, lbl, c, ax, Xc in cands[:3]:
             col = LABEL_COL[lbl]
-            for a, bb in EDGES:
-                cv2.line(img, (int(u[a]), int(v[a])), (int(u[bb]), int(v[bb])), col, 2, cv2.LINE_AA)
+            for a, bb in EDGES:                                   # near-plane 클리핑하며 edge 그림
+                p0, p1 = Xc[a].copy(), Xc[bb].copy()
+                if p0[2] <= NEAR and p1[2] <= NEAR:
+                    continue
+                if p0[2] <= NEAR:
+                    t = (NEAR - p0[2]) / (p1[2] - p0[2]); p0 = p0 + t * (p1 - p0)
+                elif p1[2] <= NEAR:
+                    t = (NEAR - p1[2]) / (p0[2] - p1[2]); p1 = p1 + t * (p0 - p1)
+                x0, y0 = proj(p0); x1, y1 = proj(p1)
+                cv2.line(img, (int(x0), int(y0)), (int(x1), int(y1)), col, 2, cv2.LINE_AA)
+            front = Xc[:, 2] > NEAR
+            u = (fx * Xc[front, 0] / Xc[front, 2] + cx) * S
+            v = (fy * Xc[front, 1] / Xc[front, 2] + cy) * S
             dims = sorted(ax * 100, reverse=True)
-            cxp, cyp = int(u.mean()), int(v.min())
+            cxp, cyp = int(np.clip(u.mean(), 0, Wp)), int(np.clip(v.min(), 0, Hp))
             txt = f"{lbl} {dims[0]:.0f}x{dims[1]:.0f}x{dims[2]:.0f}cm"
             cv2.putText(img, txt, (max(2, cxp - 50), max(14, cyp - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 0, 0), 3, cv2.LINE_AA)
             cv2.putText(img, txt, (max(2, cxp - 50), max(14, cyp - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.42, col, 1, cv2.LINE_AA)
