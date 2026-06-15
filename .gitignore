@@ -270,10 +270,26 @@ docs/teaser/
 docs/.playwright-mcp/
 docs/preview_*.jpeg
 docs/assets/*
+# Project-page result figures + architecture diagram
 !docs/assets/gauge_demo.png
 !docs/assets/results_summary.png
 !docs/assets/krkcmd_profile.png
 !docs/assets/coins_mm.png
+!docs/assets/architecture.png
+# Project-page teaser videos
+!docs/assets/gaugeanything_story_teaser.mp4
+!docs/assets/gaugeanything_story_grid.mp4
+# Per-use-case demo clips (curated subset)
+!docs/assets/demos/
+docs/assets/demos/*
+!docs/assets/demos/crack_concrete_028.mp4
+!docs/assets/demos/part_tless_000004.mp4
+!docs/assets/demos/coin_1_euro_coin.mp4
+!docs/assets/demos/count_rebar.mp4
+!docs/assets/demos/doc_datasheet.mp4
+!docs/assets/demos/defect_mt_crack.mp4
+!docs/assets/demos/room_41069021.mp4
+!docs/assets/demos/object_bottle.mp4
 docs/static/*
 !docs/static/pdfs/
 docs/static/pdfs/*

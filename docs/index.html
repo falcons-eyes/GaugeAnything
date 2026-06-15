@@ -4,95 +4,377 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GaugeAnything — Promptable Quantitative Inspection for Industrial Micro-Vision</title>
-<meta name="description" content="A promptable metrology pipeline that reads physical measurements — millimetres, micrometres, counts — for industrial inspection. Detection finds it; measurement is the hard part.">
+<meta name="description" content="A promptable metrology pipeline that reads physical measurements — millimetres, micrometres, counts, condition grades — from a single image. Detection finds it; measurement is the hard part.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316805d'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root{--ink:#1a2430;--muted:#5b6b7a;--line:#e6ecf1;--green:#16805d;--cyan:#22c3e6}
+  :root{
+    --ink:#16212e;--muted:#5b6b7a;--line:#e7edf2;--bg:#fff;--soft:#f5f8fa;
+    --green:#16805d;--cyan:#22c3e6;--red:#e0394b;--amber:#b5791a;--dark:#0e1620;
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:var(--ink);background:#fff;line-height:1.6}
-  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
-  header{text-align:center;padding:64px 20px 28px}
-  h1{font-size:2.6rem;font-weight:800;letter-spacing:-.02em;margin:0}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,-apple-system,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  .mono{font-family:'JetBrains Mono',monospace}
+  a{color:var(--green)}
+  /* hero */
+  header{text-align:center;padding:64px 22px 30px}
+  h1{font-size:3rem;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.04}
+  @media(max-width:520px){h1{font-size:2.1rem}.sub{font-size:1.05rem}h2{font-size:1.4rem}}
   h1 .g{background:linear-gradient(120deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .tag{font-size:1.15rem;color:var(--muted);max-width:54ch;margin:14px auto 0}
-  .links{margin:26px 0 4px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#16212e;color:#fff;text-decoration:none;font-weight:600;font-size:.92rem}
-  .btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  .btn:hover{opacity:.9}
-  section{padding:30px 0;border-top:1px solid var(--line)}
-  h2{font-size:1.4rem;font-weight:800;letter-spacing:-.01em}
-  p{color:#374554}
-  figure{margin:18px 0 0}
-  figure img{width:100%;display:block;border:1px solid var(--line);border-radius:12px}
-  figcaption{font-size:.85rem;color:var(--muted);margin-top:8px;text-align:center}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  @media(max-width:680px){.grid{grid-template-columns:1fr}h1{font-size:2rem}}
+  .sub{font-size:1.2rem;color:var(--muted);max-width:56ch;margin:16px auto 0}
+  .links{margin:24px 0 6px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 17px;border-radius:999px;background:var(--dark);color:#fff;text-decoration:none;font-weight:600;font-size:.92rem;border:1px solid var(--dark)}
+  .btn.alt{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn:hover{transform:translateY(-1px)}
+  .chips{margin-top:14px}
+  .chip{display:inline-block;font-size:.72rem;border:1px solid #cfe6dd;background:#f1faf6;color:var(--green);border-radius:999px;padding:3px 11px;margin:3px}
+  /* sections */
+  section{padding:46px 0;border-top:1px solid var(--line)}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.18em;color:var(--green);text-transform:uppercase;text-align:center;margin-bottom:.5rem}
+  h2{font-size:1.7rem;font-weight:800;letter-spacing:-.015em;text-align:center;margin:.1rem 0 .2rem}
+  .lead{color:var(--muted);max-width:64ch;margin:10px auto 0;text-align:center}
   .lead b{color:var(--green)}
-  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:34px 20px 56px;border-top:1px solid var(--line)}
-  footer a{color:var(--green)}
-  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f6f8;padding:2px 6px;border-radius:5px;font-size:.88em}
+  figure{margin:22px 0 0}
+  figure img,figure video{width:100%;display:block;border:1px solid var(--line);border-radius:14px;background:var(--dark)}
+  figure img{background:#fff}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:9px;text-align:center}
+  /* before/after stat */
+  .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:stretch;max-width:560px;margin:20px auto 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .ba .cell{padding:16px 18px;text-align:center}
+  .ba .k{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .ba .v{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.5rem;margin-top:4px}
+  .ba .b{background:#fdf3f4}.ba .b .v{color:var(--red)}
+  .ba .a{background:#f1faf6}.ba .a .v{color:var(--green)}
+  .ba .arrow{display:flex;align-items:center;color:var(--muted);background:var(--soft);padding:0 12px;font-size:1.1rem}
+  /* use-case explorer */
+  .explorer{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:24px}
+  .ucbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .ucbar label{font-weight:600;font-size:.9rem;color:var(--muted)}
+  select#uc{font-family:Inter,sans-serif;font-size:1rem;font-weight:600;color:var(--ink);padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:280px;cursor:pointer}
+  .ucgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin-top:20px;align-items:start}
+  @media(max-width:760px){.ucgrid{grid-template-columns:1fr}}
+  #ucvideo{width:100%;display:block;border-radius:12px;background:var(--dark);border:1px solid var(--line)}
+  .ucinfo h3{margin:.1rem 0 .2rem;font-size:1.25rem}
+  .ucinfo .measures{font-size:.95rem;color:var(--muted);margin:0 0 12px}
+  .ucinfo .gt{font-size:.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:14px}
+  .ucnote{font-size:.92rem;color:#374554;margin-top:12px;border-left:3px solid var(--green);padding-left:12px}
+  /* benchmark */
+  .bench{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+  @media(max-width:760px){.bench{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff}
+  .card h3{margin:.1rem 0 .3rem;font-size:1.05rem}
+  .card .src{font-size:.74rem;color:var(--muted);margin-bottom:12px}
+  .bar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.86rem}
+  .bar .name{width:118px;flex:none;color:#374554;text-align:right}
+  .bar .track{flex:1;background:var(--soft);border-radius:6px;overflow:hidden;height:22px;position:relative;border:1px solid var(--line)}
+  .bar .fill{height:100%;border-radius:6px 0 0 6px;display:flex;align-items:center}
+  .bar .val{font-family:'JetBrains Mono',monospace;font-weight:600;width:64px;flex:none;color:var(--ink)}
+  .bar.win .fill{background:linear-gradient(90deg,var(--green),#3fae87)}
+  .bar.base .fill{background:#c4d0da}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+  td.num{font-family:'JetBrains Mono',monospace;text-align:right}
+  .good{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+  /* rigor */
+  .rigor{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+  @media(max-width:760px){.rigor{grid-template-columns:1fr}}
+  .rcard{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff}
+  .rcard .h{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+  .rcard .t{font-weight:700;margin-bottom:6px}
+  .rcard p{font-size:.92rem;color:#46586a;margin:0}
+  /* cite */
+  pre{background:var(--dark);color:#cdd9e3;border-radius:12px;padding:16px 18px;overflow:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.5}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:36px 22px 60px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
+
+<!-- HERO -->
 <header>
   <div class="wrap">
     <h1><span class="g">GaugeAnything</span></h1>
-    <p class="tag">Promptable <b>measurement</b> for industrial micro-vision — masks in, millimetres out.</p>
+    <p class="sub">Promptable <b>measurement</b> for industrial micro-vision — masks in, millimetres out.</p>
     <div class="links">
       <a class="btn" href="static/pdfs/gaugeanything.pdf">📄 Paper (PDF)</a>
       <a class="btn alt" href="https://github.com/falcons-eyes/GaugeAnything">⌨ Code</a>
       <a class="btn alt" href="https://huggingface.co/James-joobs/GaugeAnything">🤗 Weights</a>
     </div>
+    <div class="chips">
+      <span class="chip">SAM 3 backbone</span>
+      <span class="chip">physical ground truth</span>
+      <span class="chip">audited benchmarks</span>
+      <span class="chip">honest negatives</span>
+    </div>
   </div>
 </header>
 
-<div class="wrap">
-  <section style="border-top:none">
-    <p class="lead" style="font-size:1.12rem">
-      Foundation models tell you <i>what</i> and <i>where</i>. GaugeAnything reads
-      <b>how many millimetres, how many instances, and which condition grade</b> — the metrology
-      that drives the field decision (crack width, defect size, part spacing) — on top of a
-      promptable segmentation backbone (SAM&nbsp;3). <b>Detection is easy; measurement is the hard part.</b>
-    </p>
-    <figure>
-      <img src="assets/results_summary.png" alt="Results summary: crack-width ladder and part-metrology ceiling">
-      <figcaption>Audited results across physical quantities — width ladder and CAD-ground-truth part metrology.</figcaption>
+<!-- TEASER -->
+<section style="border-top:none;padding-top:8px">
+  <div class="wrap">
+    <figure style="max-width:880px;margin:0 auto">
+      <video class="lazyplay" muted loop playsinline preload="metadata" controls
+             poster="assets/gauge_demo.png">
+        <source src="assets/gaugeanything_story_teaser.mp4" type="video/mp4"></video>
+      <figcaption>Prompt an object → get millimetres, micrometres, counts, and a condition grade.
+        Not just <i>where</i> — the output is a physical quantity.</figcaption>
     </figure>
-  </section>
+  </div>
+</section>
 
-  <section>
-    <h2>Detection ≠ measurement</h2>
-    <p>The central finding is a decomposition — <b>mask for <i>where</i>, signal for <i>how&nbsp;wide</i></b>:
-      reading width from binary mask geometry costs 4–6× accuracy, while regressing it from the raw
-      intensity profile (using the mask only to localise) reaches <b>23.2&nbsp;µm</b> median error against
-      manually measured physical ground truth.</p>
-    <figure>
-      <img src="assets/gauge_demo.png" alt="Prompt 'crack' to SAM 3 to width profile">
-      <figcaption>Prompt <code>"crack"</code> → SAM&nbsp;3 → skeleton + width profile, zero-shot.</figcaption>
-    </figure>
-  </section>
-
-  <section>
-    <h2>Measured against physical ground truth</h2>
-    <div class="grid">
-      <figure>
-        <img src="assets/krkcmd_profile.png" alt="Crack-width brightness profiles with manual ground truth">
-        <figcaption>Crack-width from the brightness signal vs.&nbsp;manual width (µm).</figcaption>
-      </figure>
-      <figure>
-        <img src="assets/coins_mm.png" alt="Real-photo known-object consistency on coins">
-        <figcaption>Real-photo known-object scaling — 1.74% leave-one-out consistency.</figcaption>
-      </figure>
+<!-- WHY -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Detection ≠ Measurement</div>
+    <h2>Finding it is easy. Reading it in millimetres is the hard part.</h2>
+    <p class="lead">Foundation models tell you <i>what</i> and <i>where</i>. The quantity that drives the field
+      decision — crack width, part dimension, count, condition grade — is a different problem. Our central
+      finding is a decomposition: <b>mask for <i>where</i>, signal for <i>how&nbsp;wide</i></b>. A binary mask
+      quantizes a gradual intensity edge and destroys sub-pixel evidence; reading width from the raw signal
+      keeps it.</p>
+    <div class="ba">
+      <div class="cell b"><div class="k">Width from mask geometry</div><div class="v">144–186 µm</div></div>
+      <div class="arrow">→</div>
+      <div class="cell a"><div class="k">Width from the signal (ours)</div><div class="v">23.2 µm</div></div>
     </div>
-    <p style="margin-top:20px">Full method, experiments, and an architecture diagram are in the
-      <a href="static/pdfs/gaugeanything.pdf">paper</a>. The metrology core library and a detailed
-      README are on <a href="https://github.com/falcons-eyes/GaugeAnything">GitHub</a>; trained task
-      heads are on <a href="https://huggingface.co/James-joobs/GaugeAnything">Hugging&nbsp;Face</a>.</p>
-  </section>
-</div>
+    <p class="lead" style="margin-top:14px;font-size:.9rem">Median crack-width error vs. manually measured
+      physical ground truth (krkCMd). The information was in the image all along.</p>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section style="background:var(--soft)">
+  <div class="wrap">
+    <div class="eyebrow">Architecture</div>
+    <h2>A frozen perception front-end, an explicit metrology core</h2>
+    <p class="lead">A frozen SAM 3 backbone (wrapped in a synonym prompt-set ensemble) proposes instances; the
+      metrology core converts pixels to audited physical units. Only SAM 3 and four small heads hold learned
+      parameters — none touch the scale arithmetic.</p>
+    <figure style="max-width:920px;margin:18px auto 0">
+      <img src="assets/architecture.png" alt="GaugeAnything pipeline: image + prompt → SAM 3 (frozen) → metrology core (scale resolvers, regime router, signal width, robustness & audit) → Inspection Atoms">
+      <figcaption>image + prompt → SAM 3 (frozen) → metrology core → Inspection Atom (m, c, s, g, u).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- USE-CASE EXPLORER -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">One model, many scenes</div>
+    <h2>Explore the use cases</h2>
+    <p class="lead">One promptable measurement layer across physical quantities, materials, and scenes — each
+      audited against real ground truth. Pick a use case to see the live inference and the before → after.</p>
+
+    <figure style="max-width:920px;margin:22px auto 0">
+      <video class="lazyplay" muted loop playsinline preload="metadata" controls>
+        <source src="assets/gaugeanything_story_grid.mp4" type="video/mp4"></video>
+      <figcaption>Real inference clips and audited evaluation assets across twenty scenes.</figcaption>
+    </figure>
+
+    <div class="explorer">
+      <div class="ucbar">
+        <label for="uc">Use case:</label>
+        <select id="uc"></select>
+      </div>
+      <div class="ucgrid">
+        <video id="ucvideo" muted loop playsinline preload="metadata" controls></video>
+        <div class="ucinfo">
+          <h3 id="uc-title"></h3>
+          <p class="measures" id="uc-measures"></p>
+          <div class="ba" style="margin-top:0">
+            <div class="cell b"><div class="k" id="uc-blabel"></div><div class="v" id="uc-bval"></div></div>
+            <div class="arrow">→</div>
+            <div class="cell a"><div class="k" id="uc-alabel"></div><div class="v" id="uc-aval"></div></div>
+          </div>
+          <div class="ucnote" id="uc-note"></div>
+          <div class="gt" id="uc-gt"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENCHMARKS -->
+<section style="background:var(--soft)">
+  <div class="wrap">
+    <div class="eyebrow">Benchmarks</div>
+    <h2>Audited against physical ground truth</h2>
+    <p class="lead">Val/test separation, held-out sources, multi-seed where applicable, empty-GT scored
+      separately. Lower is better for error; higher for IoU/AUC.</p>
+    <div class="bench">
+
+      <div class="card">
+        <h3>Crack width — mask vs. signal</h3>
+        <div class="src">krkCMd, manual physical width (µm). Lower is better.</div>
+        <div class="bar base"><div class="name">mask geometry</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">144–186</div></div>
+        <div class="bar win"><div class="name">signal, gated</div><div class="track"><div class="fill" style="width:21%"></div></div><div class="val">39.9</div></div>
+        <div class="bar win"><div class="name">signal, median</div><div class="track"><div class="fill" style="width:13%"></div></div><div class="val">23.2</div></div>
+        <div class="bar base"><div class="name">authors' DLM</div><div class="track"><div class="fill" style="width:6%"></div></div><div class="val">11.1</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Crack segmentation, zero-shot</h3>
+        <div class="src">CrackSeg9k, crack-only IoU, 3 seeds. Higher is better.</div>
+        <div class="bar base"><div class="name">frangi</div><div class="track"><div class="fill" style="width:26%"></div></div><div class="val">0.115</div></div>
+        <div class="bar base"><div class="name">adaptive</div><div class="track"><div class="fill" style="width:41%"></div></div><div class="val">0.181</div></div>
+        <div class="bar win"><div class="name">SAM 3</div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">0.442</div></div>
+        <div class="src" style="margin:10px 0 0">2.44× the best classical baseline — and it also wins detection.</div>
+      </div>
+
+      <div class="card">
+        <h3>Industrial part metrology</h3>
+        <div class="src">T-LESS, CAD + pose ground truth (mm). Relative error.</div>
+        <table>
+          <tr><th>Setting</th><th style="text-align:right">median</th><th style="text-align:right">worst</th></tr>
+          <tr><td>Single-view plane scale</td><td class="num">2.10%</td><td class="num bad">36.8%</td></tr>
+          <tr><td>Multi-view consensus</td><td class="num good">0.49%</td><td class="num good">11.5%</td></tr>
+          <tr><td>SAM 3 promptable (per view)</td><td class="num">2.5%</td><td class="num">—</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Diffuse defects &amp; dynamic scenes</h3>
+        <div class="src">Magnetic-Tile (AUC ↑) · TUM / ADT (relative error ↓).</div>
+        <table>
+          <tr><th>Track</th><th style="text-align:right">result</th></tr>
+          <tr><td>Fray defect (hand-crafted → PaDiM-lite)</td><td class="num">0.68 → <span class="good">0.79</span></td></tr>
+          <tr><td>Blowhole / crack / break (PaDiM-lite)</td><td class="num good">0.94–0.99</td></tr>
+          <tr><td>TUM handheld checkerboard</td><td class="num good">1.06%</td></tr>
+          <tr><td>ADT egocentric 3-D (oracle gate)</td><td class="num">8.7%</td></tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RIGOR -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Rigor</div>
+    <h2>We attacked our own results first</h2>
+    <p class="lead">The traps and the negatives are surfaced before a reviewer finds them.</p>
+    <div class="rigor">
+      <div class="rcard">
+        <div class="h">Measurement gap</div>
+        <div class="t">Best mask ≠ best measurement</div>
+        <p>SAM 3 wins segmentation mIoU yet its 62.9% width error is worse than classical adaptive (43.5%).
+          Segmentation rank does not equal measurement rank.</p>
+      </div>
+      <div class="rcard">
+        <div class="h">Honest negative</div>
+        <div class="t">We publish what fails</div>
+        <p>Dense counting under-counts touching parts; a matting head that won 20× synthetically failed to
+          transfer until the synthesis was made realistic. Reported, not hidden.</p>
+      </div>
+      <div class="rcard">
+        <div class="h">Calibrated uncertainty</div>
+        <div class="t">It says "not measurable"</div>
+        <p>Per-source conformal intervals keep 90% coverage; gated frames are reported as not-measurable
+          rather than guessed — coverage is always shown next to accuracy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CITE -->
+<section style="background:var(--soft)" id="cite">
+  <div class="wrap">
+    <div class="eyebrow">Reference</div>
+    <h2>Cite</h2>
+    <pre>@misc{gaugeanything2026,
+  title  = {GaugeAnything: Promptable Quantitative Inspection for Industrial Micro-Vision},
+  author = {Joo, Hyunwoo},
+  year   = {2026},
+  url    = {https://github.com/falcons-eyes/GaugeAnything}
+}</pre>
+    <p class="lead" style="margin-top:16px">Full method, experiments, and the architecture diagram are in the
+      <a href="static/pdfs/gaugeanything.pdf">paper</a>. Code is on
+      <a href="https://github.com/falcons-eyes/GaugeAnything">GitHub</a>; trained task heads on
+      <a href="https://huggingface.co/James-joobs/GaugeAnything">Hugging&nbsp;Face</a>.</p>
+  </div>
+</section>
 
 <footer>
   GaugeAnything · part of the Industrial Anything research program ·
   <a href="https://github.com/falcons-eyes/GaugeAnything">github.com/falcons-eyes/GaugeAnything</a>
 </footer>
+
+<script>
+const USECASES = [
+  {key:"crack", label:"Crack width (concrete)", video:"assets/demos/crack_concrete_028.mp4",
+   title:"Crack width", measures:"Sub-pixel crack width from the raw intensity profile.",
+   blabel:"mask geometry", bval:"144–186 µm", alabel:"signal (ours)", aval:"23.2 µm",
+   note:"Mask for where, signal for how wide — width read from the signal, not the box.",
+   gt:"GT: krkCMd manually measured physical width (µm)"},
+  {key:"parts", label:"Industrial part dimensions", video:"assets/demos/part_tless_000004.mp4",
+   title:"Industrial part metrology", measures:"Part dimensions in millimetres from pose-depth plane scale.",
+   blabel:"single-view worst", bval:"36.8%", alabel:"multi-view worst", aval:"11.5%",
+   note:"Foreshortening-aware multi-view consensus recovers the true caliper dimension (mean 1.13%).",
+   gt:"GT: T-LESS CAD models + annotated pose (mm)"},
+  {key:"coins", label:"Known-object scale (coins)", video:"assets/demos/coin_1_euro_coin.mp4",
+   title:"Known-object scaling", measures:"Diameter in millimetres using known objects as the scale reference.",
+   blabel:"naive global scale", bval:"perspective-biased", alabel:"leave-one-out (ours)", aval:"1.74%",
+   note:"Each coin measured using the others as reference — 100% within 5% on real photos.",
+   gt:"GT: known coin diameters (mm)"},
+  {key:"rebar", label:"Counting (rebar)", video:"assets/demos/count_rebar.mp4",
+   title:"Dense counting", measures:"Counts via a density head where instances touch and merge.",
+   blabel:"zero-shot detection", bval:"MAE 16", alabel:"density head (ours)", aval:"MAE 6.56",
+   note:"Counting is a representation problem; count-weighting cuts the dense undercount bias −27 → −12.",
+   gt:"GT: ROI-1555 polygon annotations (counts)"},
+  {key:"doc", label:"Documents (A4)", video:"assets/demos/doc_datasheet.mp4",
+   title:"Document metrology", measures:"Document edge lengths in millimetres from a detected quad.",
+   blabel:"naive global scale", bval:"10–11%", alabel:"detected quad (ours)", aval:"1.5%",
+   note:"The metrology core turns a 10% perspective error into 1.5% — scale reasoning, not detection.",
+   gt:"GT: SmartDoc A4 homography (mm)"},
+  {key:"defect", label:"Surface defects", video:"assets/demos/defect_mt_crack.mp4",
+   title:"Boundary-regime defects", measures:"Defect localisation across sharp, fuzzy, and boundaryless regimes.",
+   blabel:"binary mask AUC", bval:"≈0.50–0.68", alabel:"PaDiM-lite (ours)", aval:"0.79–0.99",
+   note:"Hand-crafted maps stall at chance; modeling the defect-free distribution solves it.",
+   gt:"GT: Magnetic-Tile defect masks"},
+  {key:"room", label:"Room-scale (furniture)", video:"assets/demos/room_41069021.mp4",
+   title:"Room-scale dimensions", measures:"Furniture 3-D dimensions while walking through a room.",
+   blabel:"single frame", bval:"localization-bound", alabel:"multiview fusion", aval:"audited",
+   note:"Measurement survives camera motion; localization, not motion, is the binding constraint.",
+   gt:"GT: ARKitScenes RGB-D + 3-D annotations"},
+  {key:"object", label:"Everyday objects (3-D)", video:"assets/demos/object_bottle.mp4",
+   title:"Everyday-object dimensions", measures:"Object length × width × height in centimetres from one view.",
+   blabel:"detection only", bval:"no quantity", alabel:"3-D dimensions (ours)", aval:"cm read-out",
+   note:"From object-scale to room-scale, the same promptable measurement layer applies.",
+   gt:"GT: Objectron 3-D bounding boxes"},
+];
+
+const sel = document.getElementById('uc');
+USECASES.forEach(u => { const o=document.createElement('option'); o.value=u.key; o.textContent=u.label; sel.appendChild(o); });
+const V = document.getElementById('ucvideo');
+function showUC(key){
+  const u = USECASES.find(x=>x.key===key) || USECASES[0];
+  V.src = u.video; V.load();
+  document.getElementById('uc-title').textContent = u.title;
+  document.getElementById('uc-measures').textContent = u.measures;
+  document.getElementById('uc-blabel').textContent = u.blabel;
+  document.getElementById('uc-bval').textContent = u.bval;
+  document.getElementById('uc-alabel').textContent = u.alabel;
+  document.getElementById('uc-aval').textContent = u.aval;
+  document.getElementById('uc-note').textContent = u.note;
+  document.getElementById('uc-gt').textContent = u.gt;
+  V.play().catch(()=>{});
+}
+sel.addEventListener('change', e => showUC(e.target.value));
+showUC('crack');
+
+// autoplay videos when scrolled into view, pause when out
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    const v = en.target;
+    if(en.isIntersecting){ v.play().catch(()=>{}); } else { v.pause(); }
+  });
+}, {threshold:0.35});
+document.querySelectorAll('video.lazyplay').forEach(v=>io.observe(v));
+io.observe(V);
+</script>
 </body>
 </html>
