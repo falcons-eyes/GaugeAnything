@@ -1,0 +1,218 @@
+{
+  "protocol": {
+    "task": "rebar count via density-map regression head over ROI-1555",
+    "data": "ROI-1555 labelme (1260 labeled), GT count = #polygon shapes",
+    "split": "stratified",
+    "split_note": "stratified = count-bin stratified (밀도 분포 정합, scene 메타 없음); block = id-정렬 contiguous (보수적이나 test 블록이 고밀도로 쏠림). 둘 다 연속 프레임이면 near-duplicate 누수 가능 — 한계.",
+    "gt_mean_per_split": {
+      "train": 21.71,
+      "val": 21.09,
+      "test": 20.18
+    },
+    "lr_schedule": "cosine annealing",
+    "input_res": "1024x640",
+    "sigma": 2.0,
+    "count_weight": 0.0,
+    "selection": "min val MAE epoch; test labels unused for selection",
+    "density": "normalized Gaussian (sum=1) per centroid, stride 8, sigma 2.0",
+    "params_M": 0.112,
+    "selected_epoch": 73
+  },
+  "anchors": {
+    "sahi_sam3_zeroshot_MAE": 8.9,
+    "sahi_sam3_note": "E-cnt-2, n=40 random sample; dense touching bars undercount (GT 81->40)",
+    "target_MAE": 5.0
+  },
+  "val": {
+    "n": 190,
+    "MAE": 6.274,
+    "RMSE": 12.263,
+    "bias": -3.274,
+    "acc@10pct": 0.211,
+    "gt_mean": 21.09,
+    "pred_mean": 17.82,
+    "dense_bin": {
+      "n": 25,
+      "MAE": 20.911,
+      "bias": -18.388,
+      "gt_mean": 67.68
+    }
+  },
+  "test": {
+    "n": 190,
+    "MAE": 7.096,
+    "RMSE": 13.878,
+    "bias": -2.827,
+    "acc@10pct": 0.153,
+    "gt_mean": 20.18,
+    "pred_mean": 17.35,
+    "dense_bin": {
+      "n": 16,
+      "MAE": 29.267,
+      "bias": -27.15,
+      "gt_mean": 75.5
+    }
+  },
+  "test_rows": [
+    {
+      "gt": 1,
+      "pred": 0.0
+    },
+    {
+      "gt": 1,
+      "pred": 3.2
+    },
+    {
+      "gt": 1,
+      "pred": 0.0
+    },
+    {
+      "gt": 1,
+      "pred": 0.0
+    },
+    {
+      "gt": 1,
+      "pred": 2.3
+    },
+    {
+      "gt": 1,
+      "pred": 1.6
+    },
+    {
+      "gt": 1,
+      "pred": 0.0
+    },
+    {
+      "gt": 1,
+      "pred": 0.0
+    },
+    {
+      "gt": 1,
+      "pred": 2.3
+    },
+    {
+      "gt": 1,
+      "pred": 1.6
+    },
+    {
+      "gt": 1,
+      "pred": 0.4
+    },
+    {
+      "gt": 1,
+      "pred": 0.0
+    },
+    {
+      "gt": 13,
+      "pred": 13.4
+    },
+    {
+      "gt": 13,
+      "pred": 14.8
+    },
+    {
+      "gt": 7,
+      "pred": 7.2
+    },
+    {
+      "gt": 4,
+      "pred": 4.6
+    },
+    {
+      "gt": 2,
+      "pred": 1.7
+    },
+    {
+      "gt": 1,
+      "pred": 4.0
+    },
+    {
+      "gt": 1,
+      "pred": 2.7
+    },
+    {
+      "gt": 1,
+      "pred": 2.4
+    },
+    {
+      "gt": 8,
+      "pred": 10.5
+    },
+    {
+      "gt": 8,
+      "pred": 17.4
+    },
+    {
+      "gt": 9,
+      "pred": 12.4
+    },
+    {
+      "gt": 22,
+      "pred": 13.6
+    },
+    {
+      "gt": 37,
+      "pred": 7.0
+    },
+    {
+      "gt": 57,
+      "pred": 20.8
+    },
+    {
+      "gt": 35,
+      "pred": 21.2
+    },
+    {
+      "gt": 35,
+      "pred": 32.9
+    },
+    {
+      "gt": 4,
+      "pred": 3.4
+    },
+    {
+      "gt": 6,
+      "pred": 1.0
+    },
+    {
+      "gt": 7,
+      "pred": 0.8
+    },
+    {
+      "gt": 5,
+      "pred": 1.5
+    },
+    {
+      "gt": 4,
+      "pred": 6.6
+    },
+    {
+      "gt": 3,
+      "pred": 5.8
+    },
+    {
+      "gt": 4,
+      "pred": 10.3
+    },
+    {
+      "gt": 5,
+      "pred": 6.8
+    },
+    {
+      "gt": 7,
+      "pred": 3.2
+    },
+    {
+      "gt": 10,
+      "pred": 5.8
+    },
+    {
+      "gt": 5,
+      "pred": 4.5
+    },
+    {
+      "gt": 12,
+      "pred": 9.3
+    }
+  ]
+}

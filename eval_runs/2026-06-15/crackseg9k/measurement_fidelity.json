@@ -1,0 +1,25 @@
+{
+  "n": 103,
+  "results": {
+    "adaptive": {
+      "n": 95,
+      "mIoU": 0.1862,
+      "width_mae_px": 6.211,
+      "width_rel_err": 0.433,
+      "length_rel_err": 10.179,
+      "gt_width_mean_px": 10.95,
+      "pred_width_mean_px": 5.09,
+      "sec_per_img": 0.003
+    },
+    "sam3": {
+      "n": 95,
+      "mIoU": 0.435,
+      "width_mae_px": 5.386,
+      "width_rel_err": 0.621,
+      "length_rel_err": 0.401,
+      "gt_width_mean_px": 10.95,
+      "pred_width_mean_px": 8.67,
+      "sec_per_img": 0.417
+    }
+  }
+}

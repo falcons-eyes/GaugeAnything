@@ -1,0 +1,61 @@
+{
+  "n_instances": 124,
+  "views_per_inst_median": 34,
+  "task": "object caliper max-dimension (fixed BOP spec) from plane-scale, per physical instance",
+  "aggregators": {
+    "single_view_median": {
+      "n": 124,
+      "rel_err_mean": 0.0527,
+      "rel_err_median": 0.021,
+      "pass@5pct": 0.677,
+      "pass@10pct": 0.839,
+      "worst": 0.3675
+    },
+    "q75": {
+      "n": 124,
+      "rel_err_mean": 0.0228,
+      "rel_err_median": 0.0077,
+      "pass@5pct": 0.879,
+      "pass@10pct": 0.944,
+      "worst": 0.2428
+    },
+    "q90": {
+      "n": 124,
+      "rel_err_mean": 0.0128,
+      "rel_err_median": 0.0054,
+      "pass@5pct": 0.952,
+      "pass@10pct": 0.968,
+      "worst": 0.147
+    },
+    "trimmed_top20_mean": {
+      "n": 124,
+      "rel_err_mean": 0.0113,
+      "rel_err_median": 0.0049,
+      "pass@5pct": 0.952,
+      "pass@10pct": 0.992,
+      "worst": 0.1153
+    }
+  },
+  "focus_obj_per_median": {
+    "single_view_median": {
+      "13": 0.0082,
+      "14": 0.0037,
+      "24": 0.0857
+    },
+    "q75": {
+      "13": 0.0033,
+      "14": 0.0026,
+      "24": 0.0058
+    },
+    "q90": {
+      "13": 0.0011,
+      "14": 0.0018,
+      "24": 0.0075
+    },
+    "trimmed_top20_mean": {
+      "13": 0.0016,
+      "14": 0.0017,
+      "24": 0.0082
+    }
+  }
+}

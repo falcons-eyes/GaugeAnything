@@ -1,0 +1,18 @@
+{
+  "Uneven": {
+    "n": 25,
+    "residual_AUC": 0.6201,
+    "raw_gray_AUC": 0.563,
+    "sam3_binary_AUC": null,
+    "Sa": 15.397,
+    "Sq": 20.621
+  },
+  "Fray": {
+    "n": 25,
+    "residual_AUC": 0.6884,
+    "raw_gray_AUC": 0.5627,
+    "sam3_binary_AUC": null,
+    "Sa": 15.345,
+    "Sq": 20.107
+  }
+}

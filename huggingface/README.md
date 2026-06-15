@@ -29,7 +29,17 @@ inspection pipeline for industrial micro-vision (SAM 3 backbone + metrology core
 | `m2_refiner.pt` | Measurement-aware crack mask refiner (UNet, 1.9M) | superseded baseline: a logit-threshold + quantile calibration beats it (0.437 vs 0.564 rel. err) — kept for reproducibility | CrackSeg9k train sources | ⚠️ research (subset licenses vary) |
 | `matte_fray_directional.pt` | Alpha matting head for fuzzy-boundary (fray) defects, directional synthesis v2 | real MT-fray preservation IoU **0.949** vs classical guided filter 0.860 | synthetic compositing over Magnetic-Tile free images | ⚠️ research (MT license unstated) |
 | `matte_fray.pt` | v1 (blob synthesis) — kept as the honest negative: real-transfer failure 0.483 | see repo progress logs | same | ⚠️ research |
-| `draem_uneven.pt` | DRAEM-lite reconstruction head for boundaryless (uneven/mura) defects | test AUC 0.636 (classical illumination-residual baseline: 0.669) | synthetic mura over Magnetic-Tile free images | ⚠️ research |
+| `draem_uneven.pt` | DRAEM-lite reconstruction head for boundaryless (uneven/mura) defects | test AUC 0.636 (illumination-residual 0.669; **superseded** by PaDiM-lite below) | synthetic mura over Magnetic-Tile free images | ⚠️ research |
+| `rebar_density_head_v2.pt` | Rebar density-map counting head, **count-weighted** training | test MAE **6.56** (was 7.0); dense-bin (GT≥40) undercount bias −27→**−20** | ROI-1555 (count-stratified holdout) | ⚠️ research (license unstated) |
+
+### Recent improvements (2026-06) — limits found, then broken
+
+A full audit across every GT dataset ([`eval_runs/2026-06-15/IMPROVEMENTS.md`](https://github.com/falcons-eyes/GaugeAnything/blob/main/eval_runs/2026-06-15/IMPROVEMENTS.md)) exposed four failure modes; three were representation problems:
+
+- **Industrial parts (T-LESS):** single-depth plane scaling worst-case 36.8% → **multi-view consensus worst 11.5% / mean 1.13%** (foreshortening-aware aggregation; no depth sensor).
+- **Diffuse defects (Magnetic-Tile):** eight hand-crafted maps stalled at chance; **PaDiM-lite** (global Mahalanobis over ResNet-18 patch features on defect-free tiles) lifts fray AUC 0.68→**0.79** and solves blowhole/crack/break at **0.94–0.99** — non-parametric, no checkpoint needed.
+- **Crack width cross-source:** trained on one krkCMd condition, tested on unseen width & age → **signal CNN 24 μm vs mask threshold 52 μm** (2–3× cross-condition edge).
+- **Dense counting:** honest partial — count-weighting cut the high-density undercount, but the densest scenes remain limited by scarce dense labels.
 
 The SAM 3 backbone is **not** redistributed here — get it at
 [facebook/sam3](https://huggingface.co/facebook/sam3) (separate license, gated).
@@ -57,7 +67,10 @@ width is read from the signal, not from mask geometry.
 ## Honest limitations
 
 - `profile_width_cnn` is trained on 6400-dpi scanner profiles of concrete (krkCMd);
-  transfer to other resolutions/materials is **not yet validated** — scale-normalize inputs.
+  transfer **across krkCMd conditions** (held-out crack width and age) is now validated
+  (24 μm macro MAE vs 52 μm for a mask threshold), but transfer to other
+  resolutions/materials and a second independent corpus is **not yet validated** —
+  scale-normalize inputs.
 - End-to-end accuracy is **localization-gated**: coverage 46–66% on the scanner domain;
   points failing the gate are reported as "not measurable", not guessed.
 - Heads marked *research* await upstream dataset license clarification before commercial use.

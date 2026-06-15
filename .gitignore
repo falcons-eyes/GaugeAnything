@@ -231,3 +231,8 @@ paper/main.pdf
 paper/main.aux
 paper/main.log
 paper/main.bbl
+
+# fablize workflow state (local)
+.fablize/
+# eval_runs: keep JSON/analysis, exclude duplicated demo video copies
+eval_runs/**/_video_*.mp4

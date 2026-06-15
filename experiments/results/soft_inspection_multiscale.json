@@ -1,0 +1,22 @@
+{
+  "Uneven": {
+    "baseline_mura_order2": 0.6092,
+    "multiscale_residual": 0.5811,
+    "robust_poly_order1": 0.5814,
+    "robust_poly_order2": 0.5777,
+    "robust_poly_order3": 0.5894,
+    "ridge_highpass": 0.5735,
+    "robust2_plus_ridge": 0.6054,
+    "n": 28
+  },
+  "Fray": {
+    "baseline_mura_order2": 0.6808,
+    "multiscale_residual": 0.5813,
+    "robust_poly_order1": 0.6531,
+    "robust_poly_order2": 0.6327,
+    "robust_poly_order3": 0.6281,
+    "ridge_highpass": 0.5236,
+    "robust2_plus_ridge": 0.6273,
+    "n": 30
+  }
+}

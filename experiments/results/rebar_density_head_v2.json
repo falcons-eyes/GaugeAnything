@@ -1,0 +1,298 @@
+{
+  "protocol": {
+    "task": "rebar count via density-map regression head over ROI-1555",
+    "data": "ROI-1555 labelme (1260 labeled), GT count = #polygon shapes",
+    "split": "stratified",
+    "split_note": "stratified = count-bin stratified (밀도 분포 정합, scene 메타 없음); block = id-정렬 contiguous (보수적이나 test 블록이 고밀도로 쏠림). 둘 다 연속 프레임이면 near-duplicate 누수 가능 — 한계.",
+    "gt_mean_per_split": {
+      "train": 21.71,
+      "val": 21.09,
+      "test": 20.18
+    },
+    "lr_schedule": "cosine annealing",
+    "input_res": "1024x640",
+    "sigma": 2.0,
+    "count_weight": 0.75,
+    "selection": "min val MAE epoch; test labels unused for selection",
+    "density": "normalized Gaussian (sum=1) per centroid, stride 8, sigma 2.0",
+    "params_M": 0.112,
+    "selected_epoch": 98
+  },
+  "anchors": {
+    "sahi_sam3_zeroshot_MAE": 8.9,
+    "sahi_sam3_note": "E-cnt-2, n=40 random sample; dense touching bars undercount (GT 81->40)",
+    "target_MAE": 5.0
+  },
+  "calibration": {
+    "selected": "isotonic",
+    "val_MAE_by_method": {
+      "none": 5.595,
+      "linear": 5.839,
+      "power": 11.449,
+      "isotonic": 5.056
+    },
+    "note": "val에서만 적합·선택, test 라벨 미사용. 고밀도 undercount의 체계적 bias 제거용 단조 보정."
+  },
+  "val": {
+    "n": 190,
+    "MAE": 5.595,
+    "RMSE": 10.375,
+    "bias": -0.931,
+    "acc@10pct": 0.253,
+    "gt_mean": 21.09,
+    "pred_mean": 20.16,
+    "dense_bin": {
+      "n": 25,
+      "MAE": 16.701,
+      "bias": -10.416,
+      "gt_mean": 67.68
+    }
+  },
+  "test": {
+    "n": 190,
+    "MAE": 6.557,
+    "RMSE": 11.452,
+    "bias": -0.921,
+    "acc@10pct": 0.247,
+    "gt_mean": 20.18,
+    "pred_mean": 19.26,
+    "dense_bin": {
+      "n": 16,
+      "MAE": 23.247,
+      "bias": -20.189,
+      "gt_mean": 75.5
+    }
+  },
+  "val_calibrated": {
+    "n": 190,
+    "MAE": 5.056,
+    "RMSE": 7.891,
+    "bias": 0.0,
+    "acc@10pct": 0.226,
+    "gt_mean": 21.09,
+    "pred_mean": 21.09,
+    "dense_bin": {
+      "n": 25,
+      "MAE": 13.889,
+      "bias": -4.3,
+      "gt_mean": 67.68
+    }
+  },
+  "test_calibrated": {
+    "n": 190,
+    "MAE": 7.202,
+    "RMSE": 13.093,
+    "bias": -0.406,
+    "acc@10pct": 0.205,
+    "gt_mean": 20.18,
+    "pred_mean": 19.77,
+    "dense_bin": {
+      "n": 16,
+      "MAE": 27.075,
+      "bias": -17.419,
+      "gt_mean": 75.5
+    }
+  },
+  "test_rows": [
+    {
+      "gt": 1,
+      "pred": 0.8,
+      "pred_cal": 2.1
+    },
+    {
+      "gt": 1,
+      "pred": 6.4,
+      "pred_cal": 8.3
+    },
+    {
+      "gt": 1,
+      "pred": 0.0,
+      "pred_cal": 1.2
+    },
+    {
+      "gt": 1,
+      "pred": 5.1,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 1,
+      "pred": 5.4,
+      "pred_cal": 4.8
+    },
+    {
+      "gt": 1,
+      "pred": 5.3,
+      "pred_cal": 4.4
+    },
+    {
+      "gt": 1,
+      "pred": 3.5,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 1,
+      "pred": 0.0,
+      "pred_cal": 1.2
+    },
+    {
+      "gt": 1,
+      "pred": 6.0,
+      "pred_cal": 8.3
+    },
+    {
+      "gt": 1,
+      "pred": 3.1,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 1,
+      "pred": 0.4,
+      "pred_cal": 1.2
+    },
+    {
+      "gt": 1,
+      "pred": 0.9,
+      "pred_cal": 2.8
+    },
+    {
+      "gt": 13,
+      "pred": 23.3,
+      "pred_cal": 20.2
+    },
+    {
+      "gt": 13,
+      "pred": 19.3,
+      "pred_cal": 20.2
+    },
+    {
+      "gt": 7,
+      "pred": 11.7,
+      "pred_cal": 11.4
+    },
+    {
+      "gt": 4,
+      "pred": 8.4,
+      "pred_cal": 8.3
+    },
+    {
+      "gt": 2,
+      "pred": 3.6,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 1,
+      "pred": 8.2,
+      "pred_cal": 8.3
+    },
+    {
+      "gt": 1,
+      "pred": 4.4,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 1,
+      "pred": 5.3,
+      "pred_cal": 4.6
+    },
+    {
+      "gt": 8,
+      "pred": 21.9,
+      "pred_cal": 20.2
+    },
+    {
+      "gt": 8,
+      "pred": 14.5,
+      "pred_cal": 13.8
+    },
+    {
+      "gt": 9,
+      "pred": 20.4,
+      "pred_cal": 20.2
+    },
+    {
+      "gt": 22,
+      "pred": 22.5,
+      "pred_cal": 20.2
+    },
+    {
+      "gt": 37,
+      "pred": 11.3,
+      "pred_cal": 11.4
+    },
+    {
+      "gt": 57,
+      "pred": 25.2,
+      "pred_cal": 22.6
+    },
+    {
+      "gt": 35,
+      "pred": 30.8,
+      "pred_cal": 29.5
+    },
+    {
+      "gt": 35,
+      "pred": 52.0,
+      "pred_cal": 62.6
+    },
+    {
+      "gt": 4,
+      "pred": 15.5,
+      "pred_cal": 13.8
+    },
+    {
+      "gt": 6,
+      "pred": 3.2,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 7,
+      "pred": 3.3,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 5,
+      "pred": 3.7,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 4,
+      "pred": 9.1,
+      "pred_cal": 8.7
+    },
+    {
+      "gt": 3,
+      "pred": 11.1,
+      "pred_cal": 11.4
+    },
+    {
+      "gt": 4,
+      "pred": 11.1,
+      "pred_cal": 11.4
+    },
+    {
+      "gt": 5,
+      "pred": 3.7,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 7,
+      "pred": 4.3,
+      "pred_cal": 4.3
+    },
+    {
+      "gt": 10,
+      "pred": 10.6,
+      "pred_cal": 10.0
+    },
+    {
+      "gt": 5,
+      "pred": 12.4,
+      "pred_cal": 12.8
+    },
+    {
+      "gt": 12,
+      "pred": 10.5,
+      "pred_cal": 10.0
+    }
+  ]
+}

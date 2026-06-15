@@ -1,0 +1,49 @@
+{
+  "source": "CMd_0.23_2mths",
+  "global_thresh_T": 88.83,
+  "px_to_um": 3.96875,
+  "n_source": 3936,
+  "source_fit_MAE_um": {
+    "mask_global_thresh": 44.76,
+    "signal_fwhm": 56.55,
+    "signal_cnn1d": 17.2,
+    "signal_DLM_author": 13.68,
+    "signal_AED_author": 44.46
+  },
+  "heldout_by_series": {
+    "CMd_0.23_20mths": {
+      "n": 5844,
+      "MANwidth_mean_um": 130.7,
+      "mask_global_thresh": 41.83,
+      "signal_fwhm": 46.75,
+      "signal_cnn1d": 14.93,
+      "signal_DLM_author": 8.2,
+      "signal_AED_author": 22.83
+    },
+    "CMd_0.28_20mths": {
+      "n": 2292,
+      "MANwidth_mean_um": 163.8,
+      "mask_global_thresh": 77.52,
+      "signal_fwhm": 61.3,
+      "signal_cnn1d": 36.08,
+      "signal_DLM_author": 32.17,
+      "signal_AED_author": 56.82
+    },
+    "CMd_0.28_2mths": {
+      "n": 7026,
+      "MANwidth_mean_um": 106.6,
+      "mask_global_thresh": 35.24,
+      "signal_fwhm": 53.88,
+      "signal_cnn1d": 21.06,
+      "signal_DLM_author": 12.69,
+      "signal_AED_author": 30.13
+    }
+  },
+  "heldout_macro_MAE_um": {
+    "mask_global_thresh": 51.53,
+    "signal_fwhm": 53.98,
+    "signal_cnn1d": 24.02,
+    "signal_DLM_author": 17.69,
+    "signal_AED_author": 36.59
+  }
+}

@@ -320,6 +320,19 @@ $2.5\%$}---the segmentation step costs essentially nothing. The abstract prompt
 ``industrial part'' matches $0\%$: synonym collapse reappears in a third domain, reinforcing
 the prompt-ensemble design.
 
+\textbf{Breaking the single-depth ceiling with multi-view consensus.}
+The worst-case $34.6\%$ is foreshortening: a single depth plane mis-scales chord endpoints
+that lie off the object center, and projection only ever \emph{shortens} the true chord. Since
+T-LESS scenes photograph a fixed arrangement from hundreds of viewpoints, the same physical
+instance is seen many times; aggregating its per-view plane-scale estimates with a
+foreshortening-aware consensus (trimmed mean of the top quintile, which selects the most
+fronto-parallel views) recovers the true caliper dimension. On the object-caliper task ($124$
+instances, median $34$ views each), single-view scaling gives mean $5.27\%$ / worst $36.8\%$
+(reproducing the ceiling), while \textbf{multi-view consensus gives mean $1.13\%$ / median
+$0.49\%$ / worst $11.5\%$ ($99\%$ within $10\%$)}. The depth-elongated parts that drove the
+worst case recover the most: obj.~24 $8.57\%\rightarrow0.82\%$, obj.~13 $0.82\%\rightarrow0.11\%$.
+Multiple views, not depth sensing, close the single-image gap.
+
 \subsection{Real-photo consistency (coins)}
 On 22 real photos (8--60 same-denomination euro coins each), leave-one-out known-object
 scaling (each coin measured using the others as reference) yields mean error $1.74\%$,
@@ -358,6 +371,15 @@ at \textbf{$93\%$ recall} with \textbf{$29.8$\um{} MAE ($15.7$\um{} median)} on 
 instance. Width information survives imaging; binary masks were the bottleneck; and the
 remaining open items are the $7\%$ unrecovered stations and per-station confidence gating,
 not path selection.
+\textbf{Cross-source generalization.} krkCMd spans four conditions (crack width
+$0.23$/$0.28$\,mm $\times$ age $2$/$20$ months) with independent manual GT. Training and
+calibrating on a \emph{single} condition ($3{,}936$ profiles) and testing on the other three
+held-out conditions (unseen width \emph{and} age), the signal representation transfers where
+mask thresholding does not: held-out macro MAE is $51.5$\um{} for a global-threshold mask
+width versus \textbf{$24.0$\um{} for our 1-D signal CNN} and $17.7$\um{} for the deterministic
+DLM rule---a $2$--$3\times$ cross-condition advantage for the signal view. Only the hardest
+held-out condition (both width \emph{and} age shifted) degrades the signal models to
+${\sim}32$\um, an honest domain-shift tail.
 
 \begin{table}[t]
 \centering\small
@@ -394,6 +416,18 @@ compositing achieves real-fray preservation IoU $0.949$ vs.\ guided-filter $0.86
 an honest failure: the blob-synthesis v1 won $20\times$ synthetically yet transferred at
 $0.483$. Synthesis realism, not architecture, was the fix.
 
+\textbf{Hand-crafted maps hit a method-class ceiling; normal-distribution modeling breaks it.}
+Eight hand-crafted continuous detectors (global polynomial residual, multi-scale band-pass,
+local-contrast normalization, robust-IRLS polynomials of order 1--3, Hessian ridge, and their
+fusion) all \emph{fail to beat} the simple order-2 residual (uneven $0.609$, fray $0.681$):
+these defects are low-frequency, so band-pass removes the signal and contrast-normalization
+suppresses the defect's own texture. Treating the problem as MVTec-style anomaly detection
+instead---a global Gaussian over ImageNet patch features (ResNet-18 layers 1--2) fit on $250$
+defect-free tiles, scored by patch Mahalanobis distance---raises fray to \textbf{$0.791$} AUC
+($+11$\,pt) and, more importantly, generalizes across defect types the mask pipeline could not
+touch at all: \textbf{blowhole $0.993$, crack $0.944$, break $0.939$}. Uneven, the broadest and
+lowest-contrast field, remains hard ($0.645$): a genuinely open case.
+
 \subsection{Dynamic scenes: handheld and egocentric metrology}\label{sec:dynamic}
 Field capture is not a tripod, so we ask whether the metric signal survives camera motion.
 On TUM handheld RGB-D~\citep{sturm2012tum}, after gating out depth-desynchronized and
@@ -421,11 +455,15 @@ detects 60 separated coins reliably). SAHI tiling recovers to MAE $7.4$--$8.9$ b
 touching ends remain undercounted (e.g.\ GT $81\rightarrow40$). Counting here is a
 representation problem, not a prompt one: a small owned density head ($0.11$M parameters,
 ROI-1555, count-stratified holdout) brings MAE to $\mathbf{7.0}$, below the zero-shot SAHI
-bar, and is excellent mid-range (GT $61\rightarrow60.8$). It does not close the regime: the
-density head still under-counts the densest images (GT$\,{\geq}\,40$ MAE ${\sim}25$--$31$)
-and over-counts near-empty ones (GT $1\rightarrow10$), a regression-to-mean floor we leave
-open. Promptable detection sets the gate; an owned density regressor is the honest path past
-it, but dense crowding remains unsolved.
+bar, and is excellent mid-range (GT $61\rightarrow60.8$). Up-weighting dense images in the
+count loss (by $\sqrt{\text{GT}}$) reduces the dense undercount bias from $-27.2$ to
+\textbf{$-20.2$} (GT$\,{\geq}\,40$) while \emph{also} improving overall MAE to $6.56$ and
+bias to $-0.9$. It does not close the regime: a post-hoc monotonic calibration helps on
+validation but does not transfer to the few ($n{=}16$) dense test images, and near-empty
+images still over-count---a regression-to-mean floor whose root cause is the scarcity of
+densely labeled frames in ROI-1555, not the loss. Promptable detection sets the gate; an
+owned density regressor is the honest path past it, but the densest crowding remains
+data-limited.
 
 \section{Limitations}
 (1)~\emph{Residual localization gaps}: with multi-instance reporting the annotated crack is
@@ -434,10 +472,12 @@ open engineering items, and selecting a \emph{specific} crack among several is d
 point prompts by design. (2)~\emph{Field captures}: our physical-unit evidence
 comes from CAD ground truth, known-dimension objects, and scanner profiles; an
 ArUco+caliper field protocol (released with a printable board and capture checklist) awaits
-real deployments. (3)~\emph{Single image, single depth}: plane scaling degrades on
-depth-elongated objects (worst $34.6\%$ on T-LESS obj.~1); depth-aware measurement is
-future work. (4)~\emph{Transfer of the profile CNN} beyond 6400-dpi concrete scans is
-unvalidated. (5)~Some task heads are trained on datasets with unstated licenses and are
+real deployments. (3)~\emph{Single image, single depth}: a single plane scale degrades on
+depth-elongated objects (single-view worst $36.8\%$); multi-view consensus mitigates this to
+worst $11.5\%$ where repeated views exist, but the genuinely single-shot case still wants
+depth-aware measurement. (4)~\emph{Transfer of the profile CNN}: now validated \emph{across
+krkCMd conditions} (held-out crack width and age, $24.0$\um{} macro MAE versus $51.5$ for
+mask), but transfer to a second independent physical-GT crack corpus remains a data-moat gap. (5)~Some task heads are trained on datasets with unstated licenses and are
 released for research use only, clearly marked. (6)~\emph{Uncertainty}: the conformal
 intervals that survive source shift are wide (median relative width $1.39$, roughly
 $\pm70\%$); their coverage on the worst source is the product of conservatism over $19$

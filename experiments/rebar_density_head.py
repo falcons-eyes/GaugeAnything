@@ -136,6 +136,52 @@ def build_net():
     )
 
 
+def fit_calibration(pred: np.ndarray, gt: np.ndarray) -> dict:
+    """val 예측→GT 사후 보정 모델들을 적합. 셋 다 반환(선택은 호출측이 val MAE로).
+
+    density head는 고밀도에서 체계적 undercount → 단조 보정이 bias를 제거한다.
+    - linear: gt ≈ a*pred + b (최소제곱)
+    - power : gt ≈ a*pred^b  (log-log 최소제곱; pred>0)
+    - isotonic: 단조 비모수 (가장 유연, 단조성 보장)
+    모두 val에서만 적합 — test 라벨 미사용.
+    """
+    p = np.maximum(pred.astype(np.float64), 1e-6)
+    g = gt.astype(np.float64)
+    cals = {"none": ("none", None)}
+    # linear
+    A = np.vstack([p, np.ones_like(p)]).T
+    a, b = np.linalg.lstsq(A, g, rcond=None)[0]
+    cals["linear"] = ("linear", (float(a), float(b)))
+    # power (log-log)
+    lp, lg = np.log(p), np.log(np.maximum(g, 1e-6))
+    Ap = np.vstack([lp, np.ones_like(lp)]).T
+    bp, la = np.linalg.lstsq(Ap, lg, rcond=None)[0]
+    cals["power"] = ("power", (float(np.exp(la)), float(bp)))
+    # isotonic
+    try:
+        from sklearn.isotonic import IsotonicRegression
+        iso = IsotonicRegression(out_of_bounds="clip")
+        iso.fit(p, g)
+        cals["isotonic"] = ("isotonic", iso)
+    except Exception:
+        pass
+    return cals
+
+
+def apply_calibration(model, pred: np.ndarray) -> np.ndarray:
+    kind, params = model
+    p = np.maximum(pred.astype(np.float64), 1e-6)
+    if kind == "none":
+        return pred
+    if kind == "linear":
+        a, b = params
+        return np.maximum(a * p + b, 0.0)
+    if kind == "power":
+        a, b = params
+        return np.maximum(a * p ** b, 0.0)
+    return np.maximum(params.predict(p), 0.0)  # isotonic
+
+
 def evaluate(pred_counts: np.ndarray, gt: np.ndarray) -> dict:
     err = pred_counts - gt
     ae = np.abs(err)
@@ -248,6 +294,16 @@ def main() -> int:
     test_eval = evaluate(test_pred, C[te])
     val_eval = evaluate(val_pred, C[va])
 
+    # 사후 count calibration: val에서 단조 보정 적합 → val MAE 최소 보정 선택 → test 적용.
+    cals = fit_calibration(val_pred, C[va])
+    cal_val_mae = {k: float(np.abs(apply_calibration(m, val_pred) - C[va]).mean()) for k, m in cals.items()}
+    best_cal = min(cal_val_mae, key=cal_val_mae.get)
+    print(f"calibration val_MAE: { {k: round(v,3) for k,v in cal_val_mae.items()} } -> 선택 '{best_cal}'", flush=True)
+    test_pred_cal = apply_calibration(cals[best_cal], test_pred)
+    val_pred_cal = apply_calibration(cals[best_cal], val_pred)
+    test_eval_cal = evaluate(test_pred_cal, C[te])
+    val_eval_cal = evaluate(val_pred_cal, C[va])
+
     args.save.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"model": best_state, "input": f"{IN_W}x{IN_H} RGB", "stride": STRIDE,
                 "sigma": SIGMA, "selected_epoch": best_ep + 1}, args.save)
@@ -275,15 +331,24 @@ def main() -> int:
             "sahi_sam3_note": "E-cnt-2, n=40 random sample; dense touching bars undercount (GT 81->40)",
             "target_MAE": 5.0,
         },
+        "calibration": {
+            "selected": best_cal,
+            "val_MAE_by_method": {k: round(v, 3) for k, v in cal_val_mae.items()},
+            "note": "val에서만 적합·선택, test 라벨 미사용. 고밀도 undercount의 체계적 bias 제거용 단조 보정.",
+        },
         "val": val_eval,
         "test": test_eval,
+        "val_calibrated": val_eval_cal,
+        "test_calibrated": test_eval_cal,
         "test_rows": [
-            {"gt": int(g), "pred": round(float(p), 1)} for g, p in zip(C[te], test_pred)
+            {"gt": int(g), "pred": round(float(p), 1), "pred_cal": round(float(pc), 1)}
+            for g, p, pc in zip(C[te], test_pred, test_pred_cal)
         ][:40],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("test:", json.dumps(test_eval, ensure_ascii=False), flush=True)
+    print("test (raw)       :", json.dumps(test_eval, ensure_ascii=False), flush=True)
+    print("test (calibrated):", json.dumps(test_eval_cal, ensure_ascii=False), flush=True)
     print(f"wrote {args.out}", flush=True)
     print(f"saved {args.save}", flush=True)
     return 0

@@ -1,0 +1,34 @@
+{
+  "protocol": {
+    "backbone": "resnet18 layer1+2 (ImageNet)",
+    "fit_normals": 250,
+    "patches_fit": 1024000,
+    "dims": 100,
+    "img": 256,
+    "scorer": "global Mahalanobis on patch features",
+    "baseline_handcrafted": {
+      "Uneven": 0.6092,
+      "Fray": 0.6808
+    }
+  },
+  "Uneven": {
+    "n": 29,
+    "padim_AUC": 0.6447
+  },
+  "Fray": {
+    "n": 30,
+    "padim_AUC": 0.7912
+  },
+  "Blowhole": {
+    "n": 29,
+    "padim_AUC": 0.993
+  },
+  "Crack": {
+    "n": 30,
+    "padim_AUC": 0.9441
+  },
+  "Break": {
+    "n": 30,
+    "padim_AUC": 0.9391
+  }
+}
