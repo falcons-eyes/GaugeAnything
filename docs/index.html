@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GaugeAnything — Promptable Quantitative Inspection for Industrial Micro-Vision</title>
+<meta name="description" content="A promptable metrology pipeline that reads physical measurements — millimetres, micrometres, counts — for industrial inspection. Detection finds it; measurement is the hard part.">
+<style>
+  :root{--ink:#1a2430;--muted:#5b6b7a;--line:#e6ecf1;--green:#16805d;--cyan:#22c3e6}
+  *{box-sizing:border-box}
+  html,body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:var(--ink);background:#fff;line-height:1.6}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{text-align:center;padding:64px 20px 28px}
+  h1{font-size:2.6rem;font-weight:800;letter-spacing:-.02em;margin:0}
+  h1 .g{background:linear-gradient(120deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .tag{font-size:1.15rem;color:var(--muted);max-width:54ch;margin:14px auto 0}
+  .links{margin:26px 0 4px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#16212e;color:#fff;text-decoration:none;font-weight:600;font-size:.92rem}
+  .btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn:hover{opacity:.9}
+  section{padding:30px 0;border-top:1px solid var(--line)}
+  h2{font-size:1.4rem;font-weight:800;letter-spacing:-.01em}
+  p{color:#374554}
+  figure{margin:18px 0 0}
+  figure img{width:100%;display:block;border:1px solid var(--line);border-radius:12px}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:8px;text-align:center}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:680px){.grid{grid-template-columns:1fr}h1{font-size:2rem}}
+  .lead b{color:var(--green)}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:34px 20px 56px;border-top:1px solid var(--line)}
+  footer a{color:var(--green)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f6f8;padding:2px 6px;border-radius:5px;font-size:.88em}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1><span class="g">GaugeAnything</span></h1>
+    <p class="tag">Promptable <b>measurement</b> for industrial micro-vision — masks in, millimetres out.</p>
+    <div class="links">
+      <a class="btn" href="static/pdfs/gaugeanything.pdf">📄 Paper (PDF)</a>
+      <a class="btn alt" href="https://github.com/falcons-eyes/GaugeAnything">⌨ Code</a>
+      <a class="btn alt" href="https://huggingface.co/James-joobs/GaugeAnything">🤗 Weights</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section style="border-top:none">
+    <p class="lead" style="font-size:1.12rem">
+      Foundation models tell you <i>what</i> and <i>where</i>. GaugeAnything reads
+      <b>how many millimetres, how many instances, and which condition grade</b> — the metrology
+      that drives the field decision (crack width, defect size, part spacing) — on top of a
+      promptable segmentation backbone (SAM&nbsp;3). <b>Detection is easy; measurement is the hard part.</b>
+    </p>
+    <figure>
+      <img src="assets/results_summary.png" alt="Results summary: crack-width ladder and part-metrology ceiling">
+      <figcaption>Audited results across physical quantities — width ladder and CAD-ground-truth part metrology.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Detection ≠ measurement</h2>
+    <p>The central finding is a decomposition — <b>mask for <i>where</i>, signal for <i>how&nbsp;wide</i></b>:
+      reading width from binary mask geometry costs 4–6× accuracy, while regressing it from the raw
+      intensity profile (using the mask only to localise) reaches <b>23.2&nbsp;µm</b> median error against
+      manually measured physical ground truth.</p>
+    <figure>
+      <img src="assets/gauge_demo.png" alt="Prompt 'crack' to SAM 3 to width profile">
+      <figcaption>Prompt <code>"crack"</code> → SAM&nbsp;3 → skeleton + width profile, zero-shot.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Measured against physical ground truth</h2>
+    <div class="grid">
+      <figure>
+        <img src="assets/krkcmd_profile.png" alt="Crack-width brightness profiles with manual ground truth">
+        <figcaption>Crack-width from the brightness signal vs.&nbsp;manual width (µm).</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/coins_mm.png" alt="Real-photo known-object consistency on coins">
+        <figcaption>Real-photo known-object scaling — 1.74% leave-one-out consistency.</figcaption>
+      </figure>
+    </div>
+    <p style="margin-top:20px">Full method, experiments, and an architecture diagram are in the
+      <a href="static/pdfs/gaugeanything.pdf">paper</a>. The metrology core library and a detailed
+      README are on <a href="https://github.com/falcons-eyes/GaugeAnything">GitHub</a>; trained task
+      heads are on <a href="https://huggingface.co/James-joobs/GaugeAnything">Hugging&nbsp;Face</a>.</p>
+  </section>
+</div>
+
+<footer>
+  GaugeAnything · part of the Industrial Anything research program ·
+  <a href="https://github.com/falcons-eyes/GaugeAnything">github.com/falcons-eyes/GaugeAnything</a>
+</footer>
+</body>
+</html>

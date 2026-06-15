@@ -263,6 +263,7 @@ DESIGN.md
 
 # Project-page site & heavy media: publish only the PDF and a few result figures
 docs/*.html
+!docs/index.html
 docs/*.md
 docs/progress/
 docs/teaser/
