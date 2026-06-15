@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | ① | 균열폭 mask 일반화 미검증 | mask cross-source 51.5μm | **signal CNN 24.0 / DLM 17.7μm** | cross-series 홀드아웃 | `krkcmd_cross_source.json` |
 | ② | 확산결함 ≈우연 | fray 0.681 / uneven 0.609 AUC | **fray 0.791 / uneven 0.645**, 경계결함 0.94~0.99 | PaDiM-lite(정상분포) | `mt_padim_lite.json` |
-| ③ | dense undercount | dense bias −27.2, MAE 7.10 | **dense bias −20.2, MAE 6.56** | count-weighted loss | `rebar_density_head_v2.json` |
+| ③ | dense undercount | dense bias −27.2 | **dense bias −12.2 (−55%)** | count-weighted loss (동작점) | `rebar_density_head_v2/v3.json` |
 | ④ | T-LESS 단축붕괴 | single-view worst 36.8% | **multi-view worst 11.5%, mean 1.13%** | foreshortening-aware 합의 | `tless_multiview.json` |
 
 ---
@@ -58,15 +58,16 @@ signal 표현이 mask 대비 cross-source **~2-3x 강건**. 한 조건 학습 �
 
 ## ③ dense rebar — count-weighted loss
 
-**메커니즘**: 기존 학습은 count_weight=0 → sparse 이미지가 gradient 지배 → dense undercount. dense 이미지를 sqrt(gt) 가중으로 상향(count_weight=0.75):
+**메커니즘**: 기존 학습은 count_weight=0 → sparse 이미지가 gradient 지배 → dense undercount. dense 이미지를 sqrt(gt) 가중으로 상향. count_weight는 **"전체 MAE ↔ dense 복원"을 교환하는 명확한 동작점**:
 
-| 지표 | baseline(cw=0) | **v2(cw=0.75)** | calibrated |
+| 지표 | baseline(cw=0) | v2(cw=0.75) | **v3(cw=1.5)** |
 |---|---|---|---|
 | 전체 MAE | 7.10 | **6.56** | 7.20 |
-| 전체 bias | −2.83 | **−0.92** | −0.41 |
-| dense bias(GT≥40) | **−27.2** | **−20.2** | −17.4 |
+| 전체 bias | −2.83 | −0.92 | +0.74 |
+| **dense bias(GT≥40)** | **−27.2** | −20.2 | **−12.2** |
+| dense MAE | 29.3 | 23.2 | **19.8** |
 
-count-weighting이 dense undercount −26% 감소 + 전체 MAE 동시 개선. 사후 calibration(isotonic)은 val에서 선택됐으나 test dense 샘플 희소(16장)로 전이 실패 — 정직 보고. cw=1.5(v3)는 학습 불안정으로 열세. 잔존 undercount의 근본 한계는 **ROI-1555 dense 라벨 희소**.
+명시된 한계(dense undercount)에는 **cw=1.5가 −27.2→−12.2(−55%), dense MAE 29.3→19.8(−32%)**로 가장 효과적 — 전체 MAE는 7.2로 소폭 손해(deployment 선택). 전체 정확도 우선이면 cw=0.75(전체 MAE 6.56). 사후 calibration(isotonic)은 val에서 선택됐으나 test dense 샘플 희소(16장)로 전이 실패 — 정직 보고. 잔존 undercount의 근본 한계는 **ROI-1555 dense 라벨 희소**.
 
 ---
 

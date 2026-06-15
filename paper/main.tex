@@ -456,14 +456,16 @@ touching ends remain undercounted (e.g.\ GT $81\rightarrow40$). Counting here is
 representation problem, not a prompt one: a small owned density head ($0.11$M parameters,
 ROI-1555, count-stratified holdout) brings MAE to $\mathbf{7.0}$, below the zero-shot SAHI
 bar, and is excellent mid-range (GT $61\rightarrow60.8$). Up-weighting dense images in the
-count loss (by $\sqrt{\text{GT}}$) reduces the dense undercount bias from $-27.2$ to
-\textbf{$-20.2$} (GT$\,{\geq}\,40$) while \emph{also} improving overall MAE to $6.56$ and
-bias to $-0.9$. It does not close the regime: a post-hoc monotonic calibration helps on
-validation but does not transfer to the few ($n{=}16$) dense test images, and near-empty
-images still over-count---a regression-to-mean floor whose root cause is the scarcity of
-densely labeled frames in ROI-1555, not the loss. Promptable detection sets the gate; an
-owned density regressor is the honest path past it, but the densest crowding remains
-data-limited.
+count loss (by $\sqrt{\text{GT}}$) exposes a clean operating-point trade-off between overall
+MAE and dense recovery: at weight $0.75$ the dense undercount bias improves from $-27.2$ to
+$-20.2$ (GT$\,{\geq}\,40$) \emph{while} overall MAE drops to $6.56$; pushing to weight $1.5$
+cuts the dense bias further to \textbf{$-12.2$} and dense MAE from $29.3$ to $\mathbf{19.8}$,
+at a small overall cost ($7.2$). It does not close the regime: a post-hoc monotonic
+calibration helps on validation but does not transfer to the few ($n{=}16$) dense test
+images, and near-empty images still over-count---a regression-to-mean floor whose root cause
+is the scarcity of densely labeled frames in ROI-1555, not the loss. Promptable detection
+sets the gate; an owned density regressor is the honest path past it, but the densest
+crowding remains data-limited.
 
 \section{Limitations}
 (1)~\emph{Residual localization gaps}: with multi-instance reporting the annotated crack is

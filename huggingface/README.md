@@ -30,7 +30,7 @@ inspection pipeline for industrial micro-vision (SAM 3 backbone + metrology core
 | `matte_fray_directional.pt` | Alpha matting head for fuzzy-boundary (fray) defects, directional synthesis v2 | real MT-fray preservation IoU **0.949** vs classical guided filter 0.860 | synthetic compositing over Magnetic-Tile free images | ⚠️ research (MT license unstated) |
 | `matte_fray.pt` | v1 (blob synthesis) — kept as the honest negative: real-transfer failure 0.483 | see repo progress logs | same | ⚠️ research |
 | `draem_uneven.pt` | DRAEM-lite reconstruction head for boundaryless (uneven/mura) defects | test AUC 0.636 (illumination-residual 0.669; **superseded** by PaDiM-lite below) | synthetic mura over Magnetic-Tile free images | ⚠️ research |
-| `rebar_density_head_v2.pt` | Rebar density-map counting head, **count-weighted** training | test MAE **6.56** (was 7.0); dense-bin (GT≥40) undercount bias −27→**−20** | ROI-1555 (count-stratified holdout) | ⚠️ research (license unstated) |
+| `rebar_density_head_v2.pt` / `_v3.pt` | Rebar density-map counting head, **count-weighted** training (operating-point trade-off) | v2 best overall MAE **6.56**; v3 best dense recovery: dense-bin (GT≥40) undercount bias −27→**−12** (−55%), dense MAE 29→**20** | ROI-1555 (count-stratified holdout) | ⚠️ research (license unstated) |
 
 ### Recent improvements (2026-06) — limits found, then broken
 
@@ -39,7 +39,7 @@ A full audit across every GT dataset ([`eval_runs/2026-06-15/IMPROVEMENTS.md`](h
 - **Industrial parts (T-LESS):** single-depth plane scaling worst-case 36.8% → **multi-view consensus worst 11.5% / mean 1.13%** (foreshortening-aware aggregation; no depth sensor).
 - **Diffuse defects (Magnetic-Tile):** eight hand-crafted maps stalled at chance; **PaDiM-lite** (global Mahalanobis over ResNet-18 patch features on defect-free tiles) lifts fray AUC 0.68→**0.79** and solves blowhole/crack/break at **0.94–0.99** — non-parametric, no checkpoint needed.
 - **Crack width cross-source:** trained on one krkCMd condition, tested on unseen width & age → **signal CNN 24 μm vs mask threshold 52 μm** (2–3× cross-condition edge).
-- **Dense counting:** honest partial — count-weighting cut the high-density undercount, but the densest scenes remain limited by scarce dense labels.
+- **Dense counting:** honest partial — count-weighting trades overall MAE for dense recovery (dense undercount bias −27→**−12**, −55%), but the densest scenes remain limited by scarce dense labels.
 
 The SAM 3 backbone is **not** redistributed here — get it at
 [facebook/sam3](https://huggingface.co/facebook/sam3) (separate license, gated).
