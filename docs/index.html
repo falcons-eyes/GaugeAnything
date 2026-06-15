@@ -93,6 +93,23 @@
   </div>
 </section>
 
+<!-- ===== 1b · STORY TEASER ===== -->
+<section class="section" style="padding-top:1.2rem;padding-bottom:1.8rem">
+  <div class="container is-max-desktop">
+    <div class="eyebrow">Story Teaser</div>
+    <h2 class="title is-3 has-text-centered">From a Photo to a Field Decision</h2>
+    <p class="lead">A short public-facing walkthrough: why measurement matters, how the pipeline works,
+      what has been audited, and where the next model must improve.</p>
+    <figure class="fig" style="max-width:1080px">
+      <video src="assets/gaugeanything_story_teaser.mp4" controls muted playsinline preload="metadata"
+             poster="assets/gaugeanything_story_teaser_poster.jpg"
+             style="width:100%;display:block;border:1px solid #e6ecf1;border-radius:12px;background:#0e1620"></video>
+    </figure>
+    <p class="cap">Manim-style explainer + 5x4 inference grid, generated from
+      <span class="mono">eval_runs/2026-06-15</span> and the existing project-page demo assets.</p>
+  </div>
+</section>
+
 <!-- ===== 2 · HOOK VIDEO ===== -->
 <section class="section" style="padding-top:1.6rem;padding-bottom:1.6rem">
   <div class="container is-max-desktop">
@@ -282,6 +299,45 @@
         <div class="tt">It says "not measurable"</div>
         <p>Per-source conformal intervals keep 90% coverage; gated frames are reported as
           <b>not measurable</b> rather than guessed — the instrument's contract.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6b · LIMITS → FIXES ===== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="eyebrow">From Limits to Fixes</div>
+    <h2 class="title is-3 has-text-centered">We Found Our Limits — Then Broke Them</h2>
+    <p class="lead">A full audit across every GT dataset exposed four failure modes. Three turned out to be a
+      <b>representation</b> problem: switch to the right view and the number moves.</p>
+    <div class="columns is-multiline">
+      <div class="column is-half"><div class="rcard" style="border-top:3px solid #36e0b0">
+        <div class="h" style="color:#1a8f6e">Industrial parts · multi-view</div>
+        <div class="tt">Single depth → many views</div>
+        <p>A single depth plane mis-scaled tilted parts (worst <b class="bad">36.8%</b>). Fusing the same
+          part across viewpoints with a foreshortening-aware consensus →
+          <b class="good">worst 11.5%, mean 1.13%</b> (obj.24 8.6%→0.8%).</p>
+      </div></div>
+      <div class="column is-half"><div class="rcard" style="border-top:3px solid #36e0b0">
+        <div class="h" style="color:#1a8f6e">Diffuse defects · normal model</div>
+        <div class="tt">Hand-crafted maps → anomaly modeling</div>
+        <p>Eight hand-crafted maps stalled at chance. Modeling the distribution of <b>defect-free</b> patches
+          (Mahalanobis) lifted fray AUC <b class="bad">0.68</b>→<b class="good">0.79</b> and solved
+          blowhole/crack/break at <b class="good">0.94–0.99</b>.</p>
+      </div></div>
+      <div class="column is-half"><div class="rcard" style="border-top:3px solid #36e0b0">
+        <div class="h" style="color:#1a8f6e">Crack width · cross-source</div>
+        <div class="tt">Mask threshold → signal</div>
+        <p>Trained on one crack condition, tested on unseen width &amp; age: the signal view generalizes
+          (<b class="good">24 µm</b>) where a mask threshold drifts (<b class="bad">52 µm</b>) — a 2–3× edge
+          on conditions it never saw.</p>
+      </div></div>
+      <div class="column is-half"><div class="rcard" style="border-top:3px solid #ffb648">
+        <div class="h" style="color:#b5791a">Dense counting · honest partial</div>
+        <div class="tt">Improved, still data-limited</div>
+        <p>Up-weighting dense frames cut the high-density undercount bias <b class="bad">−27</b>→<b>−20</b>
+          and improved overall MAE — but the densest scenes stay limited by scarce dense labels. Reported, not hidden.</p>
       </div></div>
     </div>
   </div>
