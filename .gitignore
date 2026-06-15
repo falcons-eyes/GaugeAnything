@@ -234,5 +234,25 @@ paper/main.bbl
 
 # fablize workflow state (local)
 .fablize/
-# eval_runs: keep JSON/analysis, exclude duplicated demo video copies
-eval_runs/**/_video_*.mp4
+.claude/
+
+# --- Public repository hygiene ---
+# Keep the public repo focused on source code, README, project-page assets,
+# released PDF/assets, and official registries. Local research logs, paper
+# sources, demo-server internals, audit handoffs, and generated reports stay
+# on the working machine but are not tracked.
+paper/
+serve/
+eval_runs/
+experiments/results/
+experiments/RESULTS.md
+experiments/make_story_teaser.py
+docs/*.md
+docs/progress/
+docs/teaser/
+docs/eda_report.html
+data/*.md
+DESIGN.md
+
+# Stray local render/poster drafts that are not referenced by docs/index.html.
+docs/assets/demos/room_41069042_poster.jpg

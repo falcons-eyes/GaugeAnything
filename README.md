@@ -27,8 +27,7 @@ segmentation backbone (SAM 3).
 
 🌐 **Project page**: **https://falcons-eyes.github.io/GaugeAnything/** (live) ·
 📄 **Paper**: [PDF](https://falcons-eyes.github.io/GaugeAnything/static/pdfs/gaugeanything.pdf) (arXiv pending endorsement) ·
-🤗 **Weights**: [James-joobs/GaugeAnything](https://huggingface.co/James-joobs/GaugeAnything) · local: `cd docs && python3 -m http.server 8848`
-📄 **Design doc**: [DESIGN.md](DESIGN.md) · **Results log**: [experiments/RESULTS.md](experiments/RESULTS.md) · **Rigor audit**: [docs/RIGOR_AUDIT.md](docs/RIGOR_AUDIT.md)
+🤗 **Weights**: [James-joobs/GaugeAnything](https://huggingface.co/James-joobs/GaugeAnything) · local project page: `cd docs && python3 -m http.server 8848`
 
 ---
 
@@ -52,43 +51,24 @@ gaugeanything/          # the package
 ├── selftest.py         #   metrology self-tests (14/14, synthetic GT)
 └── soft_selftest.py    #   soft-measurement math self-tests (11/11)
 experiments/            # benchmarks & studies (all results reproducible, protocols documented)
-docs/                   # project page + rigor audit + per-step progress logs
-paper/                  # paper outline (work in progress)
-data/                   # dataset acquisition guide + download scripts
+docs/                   # public project page, released PDF, and visual assets
+data/                   # public manifests and download scripts
 ```
 
-## Documentation
+## Public resources
 
-**Start here** — the entry points:
+The public repository keeps the stable surface area small: code, README, project-page assets,
+released paper PDF, model/benchmark registries, and public manifests. Internal paper sources,
+server internals, audit logs, and work-in-progress research notes are intentionally ignored.
 
 | | Guide | What it covers |
 |---|---|---|
 | 📍 | [**Status dashboard**](STATUS.md) | One-screen view: every track's current best, baseline, target, status |
 | 📊 | [**GaugeBench v1.0**](benchmark/README.md) | The promptable physical-measurement benchmark: 5 tracks, fixed splits, pinned numbers, submission guide |
 | 🧠 | [**Model registry**](MODELS.md) | Every trained head: version, metric, deploy/HF status, how to load — single source of truth |
-| 🚀 | [**Demo server**](serve/README.md) | FastAPI + Docker inference server (SAM 3 + metrology core) — `/inspect`, `/count_rebar`; RTX 5090 warm ~0.2s |
-| 🗺️ | [**Research position & roadmap**](docs/RESEARCH_POSITION_AND_ROADMAP.md) | Cold self-assessment + benchmark→data→model roadmap (H1–H3) |
-
-**Results & rigor:**
-
-| Guide | What it covers |
-|---|---|
-| [Results log](experiments/RESULTS.md) | Every audited number, protocol and verdict, in order |
-| [Rigor audit](docs/RIGOR_AUDIT.md) | How we attacked our own results (leakage, metric traps) |
-| [Physical coverage matrix](docs/PHYSICAL_COVERAGE_MATRIX.md) | Dataset/quantity coverage across cracks, defects, parts, counts, known objects, dynamic scenes |
-| [Progress log](docs/progress/) | Per-step research records, including failures |
-
-**Method deep-dives:**
-
-| Guide | What it covers |
-|---|---|
-| [Model registry](MODELS.md) | Every trained head: version, metric, deploy/HF status |
 | [Dataset registry](DATASETS.md) | Datasets → model/experiment → Spark location → license → GaugeBench track |
-| [Owned model roadmap](docs/MODEL_RESEARCH_ROADMAP.md) | GaugeHead/GaugeSpecialist training plan, baseline ladder, tiny specialist results |
-| [Width bottleneck analysis](docs/WIDTH_BOTTLENECK_ANALYSIS.md) | Physics + method space behind "mask=WHERE, signal=WIDTH" |
-| [Dynamic metrology design](docs/DYNAMIC_METROLOGY_DESIGN.md) | TUM/ADT dynamic RGB-D evidence and next uncontrolled-scene experiments |
-| [Capture protocol](docs/CAPTURE_PROTOCOL.md) | ArUco+caliper field protocol (printable board included) |
-| [Dataset map (licenses)](paper/DATASETS.md) | All datasets used/found, licenses, traps |
+| 🌐 | [**Project page**](https://falcons-eyes.github.io/GaugeAnything/) | Story teaser, qualitative demos, released PDF, and links |
+| 🤗 | [**Hugging Face weights**](https://huggingface.co/James-joobs/GaugeAnything) | Public task heads and model card |
 
 ## Quickstart
 
@@ -112,7 +92,7 @@ print(res.summary())
 PY
 ```
 
-Benchmarks (CrackSeg9k / Magnetic-Tile required — see [data/DATA_ACQUISITION.md](data/DATA_ACQUISITION.md)):
+Benchmarks require the corresponding third-party datasets and licenses:
 
 ```bash
 python experiments/gauge_bench.py --n 150 --segmenters adaptive frangi sam3 --seeds 3
@@ -122,9 +102,9 @@ python experiments/scale_perspective_eval.py     # CPU-only: tilt error, naive v
 
 ## Results (audited)
 
-All numbers measured on NVIDIA GB10 (aarch64, CUDA 13.1) with the protocols described in
-[docs/RIGOR_AUDIT.md](docs/RIGOR_AUDIT.md) — empty-GT excluded, multi-seed, config selection on
-val only, held-out test sources. Deprecated pre-audit numbers are kept in the results log.
+All numbers measured on NVIDIA GB10 (aarch64, CUDA 13.1) with the same audit rules used throughout
+the project: empty-GT excluded, multi-seed reporting where applicable, config selection on validation
+only, and held-out test sources. Internal audit logs are kept out of the public repository.
 
 **Crack segmentation, zero-shot** (CrackSeg9k, crack-only, 3 seeds):
 
@@ -175,15 +155,13 @@ the oracle gate with segmentation or promptable masks.
 **Honest negative results** (we publish these too): a matting head that wins 20× on synthetic
 fuzzy boundaries **failed to transfer** to real fray (mask IoU 0.48 vs guided filter 0.86) —
 synthetic blob distribution ≠ directional texture. Production keeps the classical guided filter;
-the learned head ships only after real-distribution synthesis passes. Details:
-[docs/progress/](docs/progress/).
+the learned head ships only after real-distribution synthesis passes.
 
 ## Metrology rigor
 
-This project audits itself before reviewers do ([docs/RIGOR_AUDIT.md](docs/RIGOR_AUDIT.md)):
-no test-set tuning (val/test splits), empty-GT separated from IoU, multi-seed reporting,
-prompt-sensitivity sweeps, checkpoints saved for every trained artifact, and negative results
-documented. Per-step progress logs live in [docs/progress/](docs/progress/).
+This project audits itself before reviewers do: no test-set tuning (val/test splits),
+empty-GT separated from IoU, multi-seed reporting, prompt-sensitivity sweeps, checkpoints saved
+for every trained artifact, and negative results documented internally before public release.
 
 ## Roadmap
 
@@ -194,7 +172,7 @@ documented. Per-step progress logs live in [docs/progress/](docs/progress/).
 - [x] Measurement-aware refinement head (M2 v1) — superseded: a 5-number quantile calibration beats it (0.480 vs 0.564 rel. err, held-out); M2 v2 bar = 0.480 + per-source worst-case
 - [x] Real-metric substitutes — coins LOO 1.74% real-photo consistency; krkCMd profile-level crack width MAE 27.8±2.5μm (5-fold; single split 25.9) vs manual GT
 - [x] Dynamic metric evidence — TUM handheld 1.06% gated error; ADT oracle RGB-D multiview 8.7% over 2 sequences/480 frames/229 objects
-- [x] Owned measurement head (M2 v2-a) — GaugeHead-Tiny rel. err **0.472**, first learned rung past the quantile bar (0.480); see [model roadmap](docs/MODEL_RESEARCH_ROADMAP.md)
+- [x] Owned measurement head (M2 v2-a) — GaugeHead-Tiny rel. err **0.472**, first learned rung past the quantile bar (0.480)
 - [x] Uncertainty audit (M2 v2-b) — 90% conformal intervals keep 0.4724 rel. err with per-source coverage 0.91/1.00/0.95; adaptive variants collapse on the worst source (0.21/0.11) and no difficulty signal flags it (concept shift — honest negative)
 - [ ] Real-metric ground truth capture (ArUco/caliper field protocol)
 - [ ] Counting & spacing validation (fastener datasets) — next: ROI-1555 density/centroid head (Count v1, target MAE < 5)
@@ -206,8 +184,7 @@ documented. Per-step progress logs live in [docs/progress/](docs/progress/).
 - **Code**: [Apache-2.0](LICENSE).
 - **SAM 3 weights**: separate [SAM License](https://github.com/facebookresearch/sam3) (commercial
   use permitted with restrictions) — gated on HuggingFace, not redistributed here.
-- **Datasets**: each has its own license (CrackSeg9k CC0; Magnetic-Tile unspecified/research;
-  see [data/DATA_ACQUISITION.md](data/DATA_ACQUISITION.md) for the full commercial-use map).
+- **Datasets**: each has its own license (CrackSeg9k CC0; Magnetic-Tile unspecified/research).
 - Trained checkpoints are not in this repo (gitignored); HF release planned.
 
 ## Citation
