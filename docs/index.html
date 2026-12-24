@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GaugeAnything — Promptable Quantitative Inspection for Industrial Micro-Vision</title>
 <meta name="description" content="A promptable metrology pipeline that reads physical measurements — millimetres, micrometres, counts, condition grades — from a single image. Detection finds it; measurement is the hard part.">
+<link rel="canonical" href="https://falcons-eyes.github.io/GaugeAnything/">
+<meta property="og:site_name" content="Falcon Eyes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316805d'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -89,6 +91,9 @@
   /* cite */
   pre{background:var(--dark);color:#cdd9e3;border-radius:12px;padding:16px 18px;overflow:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.5}
   footer{text-align:center;color:var(--muted);font-size:.85rem;padding:36px 22px 60px;border-top:1px solid var(--line)}
+  .legal{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;margin-top:12px}
+  .legal a{display:inline-flex;align-items:center;min-height:36px}
+  footer address{margin-top:8px;font-style:normal;font-size:.8rem;line-height:1.8}
   .stats{max-width:72ch;margin:14px auto 0;font-size:.8rem}
   .stats label{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
   .stats input{width:18px;height:18px;margin:0;accent-color:var(--green)}
@@ -305,6 +310,19 @@
 <footer>
   GaugeAnything · part of the Industrial Anything research program ·
   <a href="https://github.com/falcons-eyes/GaugeAnything">github.com/falcons-eyes/GaugeAnything</a>
+  <nav class="legal" aria-label="Falcon Eyes">
+    <a href="https://falconoon.com/about">About these sites</a>
+    <a href="https://falconoon.com/privacy"><b>Privacy</b></a>
+    <a href="https://falconoon.com/terms">Terms</a>
+    <a href="https://falconoon.com/refund">Refunds</a>
+    <a href="https://falconoon.com/cookies">Cookies and storage</a>
+    <a href="https://falconoon.com/support">Support</a>
+  </nav>
+  <address>
+    Falcon Eyes Inc. (<span lang="ko">주식회사 팔콘아이즈</span>) · CEO Hyunwoo Joo<br>
+    Business registration number (South Korea) 355-87-03548 · Mail-order business report number <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=3558703548" lang="ko">2026-경기김포-4788</a><br>
+    302-283, 25 Jangcha-ro 13beon-gil, Gochon-eup, Gimpo-si, Gyeonggi-do, South Korea · <a href="mailto:ceo@falconoon.com">ceo@falconoon.com</a>
+  </address>
   <div class="stats" data-stats hidden>
     <label><input type="checkbox" aria-describedby="stats-what"> Turn off visit statistics</label>
     <p id="stats-what">Without cookies or a browser identifier, we record how you got here, pages viewed, clicks, scrolling, and your approximate location and device type. If your browser sends a do-not-track signal, we record nothing. <a href="https://falconoon.com/privacy#statistics">Privacy policy</a></p>
