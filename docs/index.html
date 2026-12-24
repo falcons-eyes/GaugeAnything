@@ -89,6 +89,10 @@
   /* cite */
   pre{background:var(--dark);color:#cdd9e3;border-radius:12px;padding:16px 18px;overflow:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.5}
   footer{text-align:center;color:var(--muted);font-size:.85rem;padding:36px 22px 60px;border-top:1px solid var(--line)}
+  .stats{max-width:72ch;margin:14px auto 0;font-size:.8rem}
+  .stats label{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+  .stats input{width:18px;height:18px;margin:0;accent-color:var(--green)}
+  .stats p{margin:0}
 </style>
 </head>
 <body>
@@ -301,7 +305,13 @@
 <footer>
   GaugeAnything · part of the Industrial Anything research program ·
   <a href="https://github.com/falcons-eyes/GaugeAnything">github.com/falcons-eyes/GaugeAnything</a>
+  <div class="stats" data-stats hidden>
+    <label><input type="checkbox" aria-describedby="stats-what"> Turn off visit statistics</label>
+    <p id="stats-what">Without cookies or a browser identifier, we record how you got here, pages viewed, clicks, scrolling, and your approximate location and device type. If your browser sends a do-not-track signal, we record nothing. <a href="https://falconoon.com/privacy#statistics">Privacy policy</a></p>
+    <p role="status"></p>
+  </div>
 </footer>
+<script type="module" src="statistics.mjs"></script>
 
 <script>
 const USECASES = [
