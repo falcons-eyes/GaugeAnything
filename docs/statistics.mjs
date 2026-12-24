@@ -7,7 +7,9 @@ const HOST = 'falcons-eyes.github.io';
 const hosts = ['falconoon.com', 'learn.falconoon.com', 'james-joobs.github.io', 'docs.falconoon.com', HOST];
 
 const box = document.querySelector('[data-stats]');
-if (box && location.hostname === HOST && location.pathname.startsWith('/GaugeAnything/')) {
+// The privacy policy that covers this page takes effect then.
+const SINCE = Date.parse('2026-12-25T00:00:00+09:00');
+if (box && location.hostname === HOST && location.pathname.startsWith('/GaugeAnything/') && Date.now() >= SINCE) {
   const off = box.querySelector('input');
   const status = box.querySelector('[role=status]');
   const run = () => start({ base, site, hosts });
