@@ -1,4 +1,4 @@
-// Visit statistics without cookies or a browser identifier. What is sent, and when nothing is: services/insight/CONTRACT.md.
+// Visit statistics without cookies. What is sent, and when nothing is: services/insight/CONTRACT.md.
 const UTM = ['source', 'medium', 'campaign', 'content', 'term'];
 const OFF = 'insight:off';
 const DEPTHS = [25, 50, 75, 90];
